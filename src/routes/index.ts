@@ -1,6 +1,9 @@
 import { Router } from "express"
 
+import donationRequestRoutes from "./donation-request.routes.js"
+import fundingRoutes from "./funding.routes.js"
 import healthRoutes from "./health.routes.js"
+import userRoutes from "./user.routes.js"
 
 const router = Router()
 
@@ -12,5 +15,8 @@ router.get("/", (_req, res) => {
 })
 
 router.use("/health", healthRoutes)
+router.use("/donation-requests", donationRequestRoutes)
+router.use("/users", userRoutes)
+router.use("/fundings", fundingRoutes)
 
 export default router

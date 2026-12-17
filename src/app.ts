@@ -1,8 +1,9 @@
-import type { NextFunction, Request, Response } from "express"
 import cors from "cors"
 import express from "express"
 
 import { connectToMongoDB } from "./config/db.js"
+import { errorMiddleware } from "./middlewares/error.middleware.js"
+import { notFoundMiddleware } from "./middlewares/not-found.middleware.js"
 import routes from "./routes/index.js"
 
 const app = express()
@@ -38,16 +39,7 @@ app.use(async (_req, _res, next) => {
 
 app.use("/api/v1", routes)
 
-app.use((_req, res) => {
-  res.status(404).json({ success: false, message: "Route not found" })
-})
-
-app.use(
-  (err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-    const message = err instanceof Error ? err.message : "Internal server error"
-    console.error("[RoktoChai API]", err)
-    res.status(500).json({ success: false, message })
-  },
-)
+app.use(notFoundMiddleware)
+app.use(errorMiddleware)
 
 export default app
