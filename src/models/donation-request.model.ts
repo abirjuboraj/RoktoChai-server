@@ -52,12 +52,12 @@ export async function findDonationRequestsByUser(
   return collection().find(filter).sort({ createdAt: -1 }).toArray()
 }
 
-export async function findPublicDonationRequests() {
-  return collection()
-    .find({ donationStatus: "pending" })
-    .sort({ createdAt: -1 })
-    .toArray()
-}
+// export async function findPublicDonationRequests() {
+//   return collection()
+//     .find({ donationStatus: "pending" })
+//     .sort({ createdAt: -1 })
+//     .toArray()
+// }
 
 export async function findAllDonationRequests(status?: DonationStatus) {
   const filter = status ? { donationStatus: status } : {}
@@ -79,56 +79,56 @@ export async function updateDonationRequestById(
   return findDonationRequestById(id)
 }
 
-export async function deleteDonationRequestById(id: string) {
-  const objectId = toObjectId(id)
-  if (!objectId) return false
+// export async function deleteDonationRequestById(id: string) {
+//   const objectId = toObjectId(id)
+//   if (!objectId) return false
 
-  const result = await collection().deleteOne({ _id: objectId })
-  return result.deletedCount > 0
-}
+//   const result = await collection().deleteOne({ _id: objectId })
+//   return result.deletedCount > 0
+// }
 
-export async function confirmDonation(
-  id: string,
-  donor: { id: string; name: string; email: string },
-) {
-  const objectId = toObjectId(id)
-  if (!objectId) return null
+// export async function confirmDonation(
+//   id: string,
+//   donor: { id: string; name: string; email: string },
+// ) {
+//   const objectId = toObjectId(id)
+//   if (!objectId) return null
 
-  const result = await collection().updateOne(
-    { _id: objectId, donationStatus: "pending" },
-    {
-      $set: {
-        donationStatus: "inprogress",
-        donorId: donor.id,
-        donorName: donor.name,
-        donorEmail: donor.email,
-        updatedAt: new Date(),
-      },
-    },
-  )
-  if (result.matchedCount === 0) return null
-  return findDonationRequestById(id)
-}
+//   const result = await collection().updateOne(
+//     { _id: objectId, donationStatus: "pending" },
+//     {
+//       $set: {
+//         donationStatus: "inprogress",
+//         donorId: donor.id,
+//         donorName: donor.name,
+//         donorEmail: donor.email,
+//         updatedAt: new Date(),
+//       },
+//     },
+//   )
+//   if (result.matchedCount === 0) return null
+//   return findDonationRequestById(id)
+// }
 
-export async function updateDonationStatus(
-  id: string,
-  status: DonationStatus,
-  allowedFrom?: DonationStatus[],
-) {
-  const objectId = toObjectId(id)
-  if (!objectId) return null
+// export async function updateDonationStatus(
+//   id: string,
+//   status: DonationStatus,
+//   allowedFrom?: DonationStatus[],
+// ) {
+//   const objectId = toObjectId(id)
+//   if (!objectId) return null
 
-  const filter = allowedFrom?.length
-    ? { _id: objectId, donationStatus: { $in: allowedFrom } }
-    : { _id: objectId }
+//   const filter = allowedFrom?.length
+//     ? { _id: objectId, donationStatus: { $in: allowedFrom } }
+//     : { _id: objectId }
 
-  const result = await collection().updateOne(filter, {
-    $set: { donationStatus: status, updatedAt: new Date() },
-  })
-  if (result.matchedCount === 0) return null
-  return findDonationRequestById(id)
-}
+//   const result = await collection().updateOne(filter, {
+//     $set: { donationStatus: status, updatedAt: new Date() },
+//   })
+//   if (result.matchedCount === 0) return null
+//   return findDonationRequestById(id)
+// }
 
-export async function countDonationRequests() {
-  return collection().countDocuments()
-}
+// export async function countDonationRequests() {
+//   return collection().countDocuments()
+// }
