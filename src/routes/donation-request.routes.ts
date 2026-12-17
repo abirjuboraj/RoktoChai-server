@@ -1,21 +1,21 @@
-import { Router } from "express"
+import { Router } from "express";
 
-import * as controller from "../controllers/donation-request.controller.js"
+import * as controller from "../controllers/donation-request.controller.js";
 import {
   requireRoles,
   verifyActive,
   verifyDonor,
   verifyStaff,
   verifyToken,
-} from "../middlewares/auth.middleware.js"
-import { asyncHandler } from "../utils/asyncHandler.js"
+} from "../middlewares/auth.middleware.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
 
-const router = Router()
+const router = Router();
 
-const verifyRequester = requireRoles("donor", "admin")
+const verifyRequester = requireRoles("donor", "admin");
 
-// Public pending list must stay readable without a token.
-router.get("/public", asyncHandler(controller.getPublicDonationRequests))
+
+// router.get("/public", asyncHandler(controller.getPublicDonationRequests));
 
 // Private reads.
 router.get(
@@ -23,43 +23,51 @@ router.get(
   verifyToken,
   verifyDonor,
   asyncHandler(controller.getMyDonationRequests),
-)
-router.get("/all", verifyToken, verifyStaff, asyncHandler(controller.getAllDonationRequests))
-router.get("/:id", verifyToken, asyncHandler(controller.getDonationRequestById))
+);
+router.get(
+  "/all",
+  verifyToken,
+  verifyStaff,
+  asyncHandler(controller.getAllDonationRequests),
+);
+router.get(
+  "/:id",
+  verifyToken,
+  asyncHandler(controller.getDonationRequestById),
+);
 
-// Mutations. Blocked users are rejected by verifyActive.
 router.post(
   "/",
   verifyToken,
   verifyActive,
   verifyRequester,
   asyncHandler(controller.createDonationRequest),
-)
+);
 router.patch(
   "/:id",
   verifyToken,
   verifyActive,
   verifyRequester,
   asyncHandler(controller.updateDonationRequest),
-)
-router.delete(
-  "/:id",
-  verifyToken,
-  verifyRequester,
-  asyncHandler(controller.deleteDonationRequest),
-)
-router.patch(
-  "/:id/donate",
-  verifyToken,
-  verifyActive,
-  verifyRequester,
-  asyncHandler(controller.donateToRequest),
-)
-router.patch(
-  "/:id/status",
-  verifyToken,
-  verifyActive,
-  asyncHandler(controller.updateDonationStatus),
-)
+);
+// router.delete(
+//   "/:id",
+//   verifyToken,
+//   verifyRequester,
+//   asyncHandler(controller.deleteDonationRequest),
+// );
+// router.patch(
+//   "/:id/donate",
+//   verifyToken,
+//   verifyActive,
+//   verifyRequester,
+//   asyncHandler(controller.donateToRequest),
+// )
+// router.patch(
+//   "/:id/status",
+//   verifyToken,
+//   verifyActive,
+//   asyncHandler(controller.updateDonationStatus),
+// );
 
-export default router
+export default router;

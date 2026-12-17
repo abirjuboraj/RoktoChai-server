@@ -145,10 +145,10 @@ export const getMyDonationRequests = async (req: Request, res: Response) => {
   return res.status(200).json({ success: true, data })
 }
 
-export const getPublicDonationRequests = async (_req: Request, res: Response) => {
-  const data = await requests.findPublicDonationRequests()
-  return res.status(200).json({ success: true, data })
-}
+// export const getPublicDonationRequests = async (_req: Request, res: Response) => {
+//   const data = await requests.findPublicDonationRequests()
+//   return res.status(200).json({ success: true, data })
+// }
 
 export const getAllDonationRequests = async (req: Request, res: Response) => {
   const data = await requests.findAllDonationRequests(queryStatus(req))
@@ -187,85 +187,85 @@ export const updateDonationRequest = async (req: Request, res: Response) => {
   })
 }
 
-export const deleteDonationRequest = async (req: Request, res: Response) => {
-  const user = currentUser(req)
-  const existing = await requests.findDonationRequestById(req.params.id)
+// export const deleteDonationRequest = async (req: Request, res: Response) => {
+//   const user = currentUser(req)
+//   const existing = await requests.findDonationRequestById(req.params.id)
 
-  if (!existing) throw new ApiError(404, "Donation request not found")
-  if (existing.requesterId !== user.id) {
-    throw new ApiError(403, "You can only delete your own donation requests")
-  }
+//   if (!existing) throw new ApiError(404, "Donation request not found")
+//   if (existing.requesterId !== user.id) {
+//     throw new ApiError(403, "You can only delete your own donation requests")
+//   }
 
-  await requests.deleteDonationRequestById(req.params.id)
-  return res.status(200).json({
-    success: true,
-    message: "Donation request deleted successfully",
-  })
-}
+//   await requests.deleteDonationRequestById(req.params.id)
+//   return res.status(200).json({
+//     success: true,
+//     message: "Donation request deleted successfully",
+//   })
+// }
 
-export const donateToRequest = async (req: Request, res: Response) => {
-  const user = currentUser(req)
+// export const donateToRequest = async (req: Request, res: Response) => {
+//   const user = currentUser(req)
 
-  const data = await requests.confirmDonation(req.params.id, {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-  })
-  if (!data) {
-    throw new ApiError(
-      400,
-      "Request not found or no longer available for donation",
-    )
-  }
+//   const data = await requests.confirmDonation(req.params.id, {
+//     id: user.id,
+//     name: user.name,
+//     email: user.email,
+//   })
+//   if (!data) {
+//     throw new ApiError(
+//       400,
+//       "Request not found or no longer available for donation",
+//     )
+//   }
 
-  return res.status(200).json({
-    success: true,
-    message: "Donation confirmed. Status is now inprogress.",
-    data,
-  })
-}
+//   return res.status(200).json({
+//     success: true,
+//     message: "Donation confirmed. Status is now inprogress.",
+//     data,
+//   })
+// }
 
-export const updateDonationStatus = async (req: Request, res: Response) => {
-  const user = currentUser(req)
-  const status = req.body?.status
+// export const updateDonationStatus = async (req: Request, res: Response) => {
+//   const user = currentUser(req)
+//   const status = req.body?.status
 
-  if (!isDonationStatus(status)) {
-    throw new ApiError(400, "Invalid donation status")
-  }
+//   if (!isDonationStatus(status)) {
+//     throw new ApiError(400, "Invalid donation status")
+//   }
 
-  const existing = await requests.findDonationRequestById(req.params.id)
-  if (!existing) throw new ApiError(404, "Donation request not found")
+//   const existing = await requests.findDonationRequestById(req.params.id)
+//   if (!existing) throw new ApiError(404, "Donation request not found")
 
-  let allowedFrom: DonationStatus[]
+//   let allowedFrom: DonationStatus[]
 
-  if (user.role === "donor") {
-    if (existing.requesterId !== user.id) {
-      throw new ApiError(403, "You can only manage your own donation requests")
-    }
-    if (status !== "done" && status !== "canceled") {
-      throw new ApiError(
-        400,
-        "Donors can only mark inprogress requests as done or canceled",
-      )
-    }
-    allowedFrom = ["inprogress"]
-  } else {
-    // Admin and volunteer manage all requests, but only update the status.
-    allowedFrom = ["inprogress", "pending"]
-  }
+//   if (user.role === "donor") {
+//     if (existing.requesterId !== user.id) {
+//       throw new ApiError(403, "You can only manage your own donation requests")
+//     }
+//     if (status !== "done" && status !== "canceled") {
+//       throw new ApiError(
+//         400,
+//         "Donors can only mark inprogress requests as done or canceled",
+//       )
+//     }
+//     allowedFrom = ["inprogress"]
+//   } else {
+//     // Admin and volunteer manage all requests, but only update the status.
+//     allowedFrom = ["inprogress", "pending"]
+//   }
 
-  const data = await requests.updateDonationStatus(
-    req.params.id,
-    status,
-    allowedFrom,
-  )
-  if (!data) {
-    throw new ApiError(400, "Status transition is not allowed")
-  }
+//   const data = await requests.updateDonationStatus(
+//     req.params.id,
+//     status,
+//     allowedFrom,
+//   )
+//   if (!data) {
+//     throw new ApiError(400, "Status transition is not allowed")
+//   }
 
-  return res.status(200).json({
-    success: true,
-    message: "Donation status updated successfully",
-    data,
-  })
-}
+//   return res.status(200).json({
+//     success: true,
+//     message: "Donation status updated successfully",
+//     data,
+//   })
+// }

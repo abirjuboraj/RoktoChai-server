@@ -21,8 +21,6 @@ declare global {
   }
 }
 
-// The frontend mints JWTs with Better Auth's jwt() plugin. This server only
-// verifies them against that app's JWKS endpoint — no shared secret needed.
 const authBaseUrl = (
   process.env.CLIENT_ORIGIN?.split(",")[0]?.trim() ||
   "http://localhost:3000"
