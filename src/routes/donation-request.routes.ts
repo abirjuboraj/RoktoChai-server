@@ -4,6 +4,7 @@ import * as controller from "../controllers/donation-request.controller.js"
 import {
   requireRoles,
   verifyActive,
+  verifyDonor,
   verifyStaff,
   verifyToken,
 } from "../middlewares/auth.middleware.js"
@@ -17,7 +18,12 @@ const verifyRequester = requireRoles("donor", "admin")
 router.get("/public", asyncHandler(controller.getPublicDonationRequests))
 
 // Private reads.
-router.get("/mine", verifyToken, asyncHandler(controller.getMyDonationRequests))
+router.get(
+  "/mine",
+  verifyToken,
+  verifyDonor,
+  asyncHandler(controller.getMyDonationRequests),
+)
 router.get("/all", verifyToken, verifyStaff, asyncHandler(controller.getAllDonationRequests))
 router.get("/:id", verifyToken, asyncHandler(controller.getDonationRequestById))
 

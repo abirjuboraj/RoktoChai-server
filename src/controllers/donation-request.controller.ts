@@ -242,6 +242,12 @@ export const updateDonationStatus = async (req: Request, res: Response) => {
     if (existing.requesterId !== user.id) {
       throw new ApiError(403, "You can only manage your own donation requests")
     }
+    if (status !== "done" && status !== "canceled") {
+      throw new ApiError(
+        400,
+        "Donors can only mark inprogress requests as done or canceled",
+      )
+    }
     allowedFrom = ["inprogress"]
   } else {
     // Admin and volunteer manage all requests, but only update the status.
