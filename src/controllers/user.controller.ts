@@ -17,19 +17,19 @@ function parseStatus(value: unknown): UserStatus | undefined {
   throw new ApiError(400, "Invalid user status filter")
 }
 
-// export const getMyProfile = async (req: Request, res: Response) => {
-//   const user = currentUser(req)
-//   const data = (await users.findUserById(user.id)) ?? {
-//     id: user.id,
-//     name: user.name,
-//     email: user.email,
-//     image: user.image,
-//     role: user.role,
-//     status: user.status,
-//   }
+export const getMyProfile = async (req: Request, res: Response) => {
+  const user = currentUser(req)
+  const data = (await users.findUserById(user.id)) ?? {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    image: user.image,
+    role: user.role,
+    status: user.status,
+  }
 
-//   return res.status(200).json({ success: true, data })
-// }
+  return res.status(200).json({ success: true, data })
+}
 
 // export const updateMyProfile = async (req: Request, res: Response) => {
 //   const user = currentUser(req)

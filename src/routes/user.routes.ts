@@ -6,7 +6,7 @@ import { asyncHandler } from "../utils/asyncHandler.js"
 
 const router = Router()
 
-// router.get("/me", verifyToken, asyncHandler(controller.getMyProfile))
+router.get("/me", verifyToken, asyncHandler(controller.getMyProfile))
 // router.patch("/me", verifyToken, asyncHandler(controller.updateMyProfile))
 
 router.get("/", verifyToken, verifyAdmin, asyncHandler(controller.getAllUsers))
