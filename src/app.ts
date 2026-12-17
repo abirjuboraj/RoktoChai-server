@@ -17,6 +17,15 @@ app.use(cors({ origin: allowedOrigins, credentials: true }))
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 
+// Root welcome — does not require a database connection.
+app.get("/", (_req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "RoktoChai API is running",
+    docs: "/api/v1",
+  })
+})
+
 // Keeps serverless invocations connected; a no-op when already connected.
 app.use(async (_req, _res, next) => {
   try {
