@@ -105,26 +105,26 @@ export const getAllUsers = async (req: Request, res: Response) => {
 //   })
 // }
 
-// export const updateUserStatus = async (req: Request, res: Response) => {
-//   const user = currentUser(req)
-//   const status = req.body?.status
+export const updateUserStatus = async (req: Request, res: Response) => {
+  const user = currentUser(req)
+  const status = req.body?.status
 
-//   if (status !== "active" && status !== "blocked") {
-//     throw new ApiError(400, "Invalid status")
-//   }
-//   if (req.params.id === user.id) {
-//     throw new ApiError(400, "You cannot block yourself")
-//   }
+  if (status !== "active" && status !== "blocked") {
+    throw new ApiError(400, "Invalid status")
+  }
+  if (req.params.id === user.id) {
+    throw new ApiError(400, "You cannot block yourself")
+  }
 
-//   const data = await users.updateUserStatusById(
-//     req.params.id,
-//     status as UserStatus,
-//   )
-//   if (!data) throw new ApiError(404, "User not found")
+  const data = await users.updateUserStatusById(
+    req.params.id,
+    status as UserStatus,
+  )
+  if (!data) throw new ApiError(404, "User not found")
 
-//   return res.status(200).json({
-//     success: true,
-//     message: `User is now ${status}`,
-//     data,
-//   })
-// }
+  return res.status(200).json({
+    success: true,
+    message: `User is now ${status}`,
+    data,
+  })
+}

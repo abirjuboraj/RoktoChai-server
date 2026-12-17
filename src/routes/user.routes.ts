@@ -16,11 +16,11 @@ router.get("/", verifyToken, verifyAdmin, asyncHandler(controller.getAllUsers))
 //   verifyAdmin,
 //   asyncHandler(controller.updateUserRole),
 // )
-// router.patch(
-//   "/:id/status",
-//   verifyToken,
-//   verifyAdmin,
-//   asyncHandler(controller.updateUserStatus),
-// )
+router.patch(
+  "/:id/status",
+  verifyToken,
+  verifyAdmin,
+  asyncHandler(controller.updateUserStatus),
+)
 
 export default router

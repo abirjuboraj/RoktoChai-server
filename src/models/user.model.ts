@@ -21,11 +21,11 @@ export type UserDoc = {
 const collection = (): Collection<UserDoc> =>
   getDB().collection<UserDoc>("user")
 
-// export async function findUserById(id: string) {
-//   const objectId = toObjectId(id)
-//   if (!objectId) return null
-//   return collection().findOne({ _id: objectId })
-// }
+export async function findUserById(id: string) {
+  const objectId = toObjectId(id)
+  if (!objectId) return null
+  return collection().findOne({ _id: objectId })
+}
 
 // export async function findUserByEmail(email: string) {
 //   return collection().findOne({ email })
@@ -58,17 +58,17 @@ export async function findAllUsers(options: {
 //   return findUserById(id)
 // }
 
-// export async function updateUserStatusById(id: string, status: UserStatus) {
-//   const objectId = toObjectId(id)
-//   if (!objectId) return null
+export async function updateUserStatusById(id: string, status: UserStatus) {
+  const objectId = toObjectId(id)
+  if (!objectId) return null
 
-//   const result = await collection().updateOne(
-//     { _id: objectId },
-//     { $set: { status, updatedAt: new Date() } },
-//   )
-//   if (result.matchedCount === 0) return null
-//   return findUserById(id)
-// }
+  const result = await collection().updateOne(
+    { _id: objectId },
+    { $set: { status, updatedAt: new Date() } },
+  )
+  if (result.matchedCount === 0) return null
+  return findUserById(id)
+}
 
 // export async function updateUserProfileById(
 //   id: string,
