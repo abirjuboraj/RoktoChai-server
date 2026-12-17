@@ -10,12 +10,12 @@ const router = Router()
 // router.patch("/me", verifyToken, asyncHandler(controller.updateMyProfile))
 
 router.get("/", verifyToken, verifyAdmin, asyncHandler(controller.getAllUsers))
-// router.patch(
-//   "/:id/role",
-//   verifyToken,
-//   verifyAdmin,
-//   asyncHandler(controller.updateUserRole),
-// )
+router.patch(
+  "/:id/role",
+  verifyToken,
+  verifyAdmin,
+  asyncHandler(controller.updateUserRole),
+)
 router.patch(
   "/:id/status",
   verifyToken,

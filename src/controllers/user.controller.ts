@@ -84,26 +84,26 @@ export const getAllUsers = async (req: Request, res: Response) => {
   return res.status(200).json({ success: true, data })
 }
 
-// export const updateUserRole = async (req: Request, res: Response) => {
-//   const user = currentUser(req)
-//   const role = req.body?.role
+export const updateUserRole = async (req: Request, res: Response) => {
+  const user = currentUser(req)
+  const role = req.body?.role
 
-//   if (!["donor", "volunteer", "admin"].includes(role as string)) {
-//     throw new ApiError(400, "Invalid role")
-//   }
-//   if (req.params.id === user.id) {
-//     throw new ApiError(400, "You cannot change your own role")
-//   }
+  if (!["donor", "volunteer", "admin"].includes(role as string)) {
+    throw new ApiError(400, "Invalid role")
+  }
+  if (req.params.id === user.id) {
+    throw new ApiError(400, "You cannot change your own role")
+  }
 
-//   const data = await users.updateUserRoleById(req.params.id, role as UserRole)
-//   if (!data) throw new ApiError(404, "User not found")
+  const data = await users.updateUserRoleById(req.params.id, role as UserRole)
+  if (!data) throw new ApiError(404, "User not found")
 
-//   return res.status(200).json({
-//     success: true,
-//     message: "User role updated successfully",
-//     data,
-//   })
-// }
+  return res.status(200).json({
+    success: true,
+    message: "User role updated successfully",
+    data,
+  })
+}
 
 export const updateUserStatus = async (req: Request, res: Response) => {
   const user = currentUser(req)
