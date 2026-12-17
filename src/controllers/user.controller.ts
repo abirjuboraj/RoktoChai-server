@@ -31,48 +31,47 @@ export const getMyProfile = async (req: Request, res: Response) => {
   return res.status(200).json({ success: true, data })
 }
 
-// export const updateMyProfile = async (req: Request, res: Response) => {
-//   const user = currentUser(req)
-//   const body = req.body as Record<string, unknown>
+export const updateMyProfile = async (req: Request, res: Response) => {
+  const user = currentUser(req)
+  const body = req.body as Record<string, unknown>
 
-//   const update: {
-//     name?: string
-//     image?: string
-//     bloodGroup?: string
-//     district?: string
-//     upazila?: string
-//   } = {}
+  const update: {
+    name?: string
+    image?: string
+    bloodGroup?: string
+    district?: string
+    upazila?: string
+  } = {}
 
-//   if (body.name !== undefined) {
-//     if (!isNonEmptyString(body.name, 120)) throw new ApiError(400, "Invalid name")
-//     update.name = body.name.trim()
-//   }
-//   if (body.image !== undefined) {
-//     if (!isNonEmptyString(body.image, 500)) throw new ApiError(400, "Invalid image URL")
-//     update.image = body.image.trim()
-//   }
-//   for (const field of ["bloodGroup", "district", "upazila"] as const) {
-//     if (body[field] === undefined) continue
-//     if (!isNonEmptyString(body[field], 120)) {
-//       throw new ApiError(400, `Invalid ${field}`)
-//     }
-//     update[field] = (body[field] as string).trim()
-//   }
+  if (body.name !== undefined) {
+    if (!isNonEmptyString(body.name, 120)) throw new ApiError(400, "Invalid name")
+    update.name = body.name.trim()
+  }
+  if (body.image !== undefined) {
+    if (!isNonEmptyString(body.image, 500)) throw new ApiError(400, "Invalid image URL")
+    update.image = body.image.trim()
+  }
+  for (const field of ["bloodGroup", "district", "upazila"] as const) {
+    if (body[field] === undefined) continue
+    if (!isNonEmptyString(body[field], 120)) {
+      throw new ApiError(400, `Invalid ${field}`)
+    }
+    update[field] = (body[field] as string).trim()
+  }
 
-//   if (Object.keys(update).length === 0) {
-//     throw new ApiError(400, "No valid fields to update")
-//   }
+  if (Object.keys(update).length === 0) {
+    throw new ApiError(400, "No valid fields to update")
+  }
 
-//   // Email is deliberately never accepted here — it stays read-only.
-//   const data = await users.updateUserProfileById(user.id, update)
-//   if (!data) throw new ApiError(404, "User not found")
+  const data = await users.updateUserProfileById(user.id, update)
+  if (!data) throw new ApiError(404, "User not found")
 
-//   return res.status(200).json({
-//     success: true,
-//     message: "Profile updated successfully",
-//     data,
-//   })
-// }
+  return res.status(200).json({
+    success: true,
+    message: "Profile updated successfully",
+    data,
+  })
+}
 
 export const getAllUsers = async (req: Request, res: Response) => {
   const search = typeof req.query.search === "string" ? req.query.search : undefined
