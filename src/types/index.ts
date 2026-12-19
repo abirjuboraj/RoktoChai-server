@@ -8,7 +8,7 @@ export type BloodGroup =
   | "O+"
   | "O-"
 
-export type DonationStatus = "pending" | "inprogress" | "done" | "cancelled"
+export type DonationStatus = "pending" | "inProgress" | "done" | "cancelled"
 
 export type UserRole = "admin" | "donor" | "volunteer"
 export type UserStatus = "active" | "blocked"

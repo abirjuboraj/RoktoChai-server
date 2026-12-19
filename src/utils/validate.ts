@@ -13,7 +13,7 @@ export const BLOOD_GROUPS: BloodGroup[] = [
 
 export const DONATION_STATUSES: DonationStatus[] = [
   "pending",
-  "inprogress",
+  "inProgress",
   "done",
   "cancelled",
 ]

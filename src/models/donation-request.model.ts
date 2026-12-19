@@ -87,47 +87,49 @@ export async function updateDonationRequestById(
 //   return result.deletedCount > 0
 // }
 
-// export async function confirmDonation(
-//   id: string,
-//   donor: { id: string; name: string; email: string },
-// ) {
-//   const objectId = toObjectId(id)
-//   if (!objectId) return null
+// Confirms a donation in one atomic step: the status filter means a request
+// that another donor already claimed cannot be confirmed a second time.
+export async function confirmDonation(
+  id: string,
+  donor: { id: string; name: string; email: string },
+) {
+  const objectId = toObjectId(id)
+  if (!objectId) return null
 
-//   const result = await collection().updateOne(
-//     { _id: objectId, donationStatus: "pending" },
-//     {
-//       $set: {
-//         donationStatus: "inprogress",
-//         donorId: donor.id,
-//         donorName: donor.name,
-//         donorEmail: donor.email,
-//         updatedAt: new Date(),
-//       },
-//     },
-//   )
-//   if (result.matchedCount === 0) return null
-//   return findDonationRequestById(id)
-// }
+  const result = await collection().updateOne(
+    { _id: objectId, donationStatus: "pending" },
+    {
+      $set: {
+        donationStatus: "inProgress",
+        donorId: donor.id,
+        donorName: donor.name,
+        donorEmail: donor.email,
+        updatedAt: new Date(),
+      },
+    },
+  )
+  if (result.matchedCount === 0) return null
+  return findDonationRequestById(id)
+}
 
-// export async function updateDonationStatus(
-//   id: string,
-//   status: DonationStatus,
-//   allowedFrom?: DonationStatus[],
-// ) {
-//   const objectId = toObjectId(id)
-//   if (!objectId) return null
+export async function updateDonationStatus(
+  id: string,
+  status: DonationStatus,
+  allowedFrom?: DonationStatus[],
+) {
+  const objectId = toObjectId(id)
+  if (!objectId) return null
 
-//   const filter = allowedFrom?.length
-//     ? { _id: objectId, donationStatus: { $in: allowedFrom } }
-//     : { _id: objectId }
+  const filter = allowedFrom?.length
+    ? { _id: objectId, donationStatus: { $in: allowedFrom } }
+    : { _id: objectId }
 
-//   const result = await collection().updateOne(filter, {
-//     $set: { donationStatus: status, updatedAt: new Date() },
-//   })
-//   if (result.matchedCount === 0) return null
-//   return findDonationRequestById(id)
-// }
+  const result = await collection().updateOne(filter, {
+    $set: { donationStatus: status, updatedAt: new Date() },
+  })
+  if (result.matchedCount === 0) return null
+  return findDonationRequestById(id)
+}
 
 // export async function countDonationRequests() {
 //   return collection().countDocuments()
