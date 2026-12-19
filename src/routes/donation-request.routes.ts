@@ -50,12 +50,12 @@ router.patch(
   verifyRequester,
   asyncHandler(controller.updateDonationRequest),
 );
-// router.delete(
-//   "/:id",
-//   verifyToken,
-//   verifyRequester,
-//   asyncHandler(controller.deleteDonationRequest),
-// );
+router.delete(
+  "/:id",
+  verifyToken,
+  verifyRequester,
+  asyncHandler(controller.deleteDonationRequest),
+);
 router.patch(
   "/:id/donate",
   verifyToken,
@@ -63,11 +63,11 @@ router.patch(
   verifyRequester,
   asyncHandler(controller.donateToRequest),
 )
-router.patch(
-  "/:id/status",
-  verifyToken,
-  verifyActive,
-  asyncHandler(controller.updateDonationStatus),
-);
+// router.patch(
+//   "/:id/status",
+//   verifyToken,
+//   verifyActive,
+//   asyncHandler(controller.updateDonationStatus),
+// );
 
 export default router;

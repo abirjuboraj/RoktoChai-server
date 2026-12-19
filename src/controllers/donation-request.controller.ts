@@ -187,21 +187,21 @@ export const updateDonationRequest = async (req: Request, res: Response) => {
   })
 }
 
-// export const deleteDonationRequest = async (req: Request, res: Response) => {
-//   const user = currentUser(req)
-//   const existing = await requests.findDonationRequestById(req.params.id)
+export const deleteDonationRequest = async (req: Request, res: Response) => {
+  const user = currentUser(req)
+  const existing = await requests.findDonationRequestById(req.params.id)
 
-//   if (!existing) throw new ApiError(404, "Donation request not found")
-//   if (existing.requesterId !== user.id) {
-//     throw new ApiError(403, "You can only delete your own donation requests")
-//   }
+  if (!existing) throw new ApiError(404, "Donation request not found")
+  if (existing.requesterId !== user.id) {
+    throw new ApiError(403, "You can only delete your own donation requests")
+  }
 
-//   await requests.deleteDonationRequestById(req.params.id)
-//   return res.status(200).json({
-//     success: true,
-//     message: "Donation request deleted successfully",
-//   })
-// }
+  await requests.deleteDonationRequestById(req.params.id)
+  return res.status(200).json({
+    success: true,
+    message: "Donation request deleted successfully",
+  })
+}
 
 // The donor identity comes from the verified JWT, never from the request body.
 export const donateToRequest = async (req: Request, res: Response) => {
@@ -226,47 +226,47 @@ export const donateToRequest = async (req: Request, res: Response) => {
   })
 }
 
-export const updateDonationStatus = async (req: Request, res: Response) => {
-  const user = currentUser(req)
-  const status = req.body?.status
+// export const updateDonationStatus = async (req: Request, res: Response) => {
+//   const user = currentUser(req)
+//   const status = req.body?.status
 
-  if (!isDonationStatus(status)) {
-    throw new ApiError(400, "Invalid donation status")
-  }
+//   if (!isDonationStatus(status)) {
+//     throw new ApiError(400, "Invalid donation status")
+//   }
 
-  const existing = await requests.findDonationRequestById(req.params.id)
-  if (!existing) throw new ApiError(404, "Donation request not found")
+//   const existing = await requests.findDonationRequestById(req.params.id)
+//   if (!existing) throw new ApiError(404, "Donation request not found")
 
-  let allowedFrom: DonationStatus[]
+//   let allowedFrom: DonationStatus[]
 
-  if (user.role === "donor") {
-    if (existing.requesterId !== user.id) {
-      throw new ApiError(403, "You can only manage your own donation requests")
-    }
-    if (status !== "done" && status !== "cancelled") {
-      throw new ApiError(
-        400,
-        "Donors can only mark inProgress requests as done or cancelled",
-      )
-    }
-    allowedFrom = ["inProgress"]
-  } else {
-    // Admin and volunteer manage all requests, but only update the status.
-    allowedFrom = ["inProgress", "pending"]
-  }
+//   if (user.role === "donor") {
+//     if (existing.requesterId !== user.id) {
+//       throw new ApiError(403, "You can only manage your own donation requests")
+//     }
+//     if (status !== "done" && status !== "cancelled") {
+//       throw new ApiError(
+//         400,
+//         "Donors can only mark inProgress requests as done or cancelled",
+//       )
+//     }
+//     allowedFrom = ["inProgress"]
+//   } else {
+//     // Admin and volunteer manage all requests, but only update the status.
+//     allowedFrom = ["inProgress", "pending"]
+//   }
 
-  const data = await requests.updateDonationStatus(
-    req.params.id,
-    status,
-    allowedFrom,
-  )
-  if (!data) {
-    throw new ApiError(400, "Status transition is not allowed")
-  }
+//   const data = await requests.updateDonationStatus(
+//     req.params.id,
+//     status,
+//     allowedFrom,
+//   )
+//   if (!data) {
+//     throw new ApiError(400, "Status transition is not allowed")
+//   }
 
-  return res.status(200).json({
-    success: true,
-    message: "Donation status updated successfully",
-    data,
-  })
-}
+//   return res.status(200).json({
+//     success: true,
+//     message: "Donation status updated successfully",
+//     data,
+//   })
+// }
