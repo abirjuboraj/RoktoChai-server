@@ -234,7 +234,7 @@ export const donateToRequest = async (req: Request, res: Response) => {
 
   return res.status(200).json({
     success: true,
-    message: "Donation confirmed. Status is now inProgress.",
+    message: "Donation confirmed successfully",
     data,
   })
 }

@@ -139,6 +139,6 @@ export async function updateDonationStatus(
   return findDonationRequestById(id)
 }
 
-// export async function countDonationRequests() {
-//   return collection().countDocuments()
-// }
+export async function countDonationRequests() {
+  return collection().countDocuments()
+}

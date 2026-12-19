@@ -28,9 +28,9 @@ export async function findAllFundings() {
   return collection().find().sort({ createdAt: -1 }).toArray()
 }
 
-export async function findFundingsByUser(userId: string) {
-  return collection().find({ userId }).sort({ createdAt: -1 }).toArray()
-}
+// export async function findFundingsByUser(userId: string) {
+//   return collection().find({ userId }).sort({ createdAt: -1 }).toArray()
+// }
 
 export async function totalFunding() {
   const [result] = await collection()

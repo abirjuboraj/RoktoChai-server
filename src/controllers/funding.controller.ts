@@ -21,32 +21,32 @@ export const getFundings = async (_req: Request, res: Response) => {
 // PLACEHOLDER: SSLCommerz checkout is not wired yet. The client should send the
 // confirmed transaction id and amount after payment. Replace this handler with
 // a validated SSLCommerz payment verification when those credentials are ready.
-export const createFunding = async (req: Request, res: Response) => {
-  const user = currentUser(req)
-  const body = req.body as Record<string, unknown>
+// export const createFunding = async (req: Request, res: Response) => {
+//   const user = currentUser(req)
+//   const body = req.body as Record<string, unknown>
 
-  const amount = Number(body.amount)
-  const transactionId =
-    typeof body.transactionId === "string" ? body.transactionId.trim() : ""
+//   const amount = Number(body.amount)
+//   const transactionId =
+//     typeof body.transactionId === "string" ? body.transactionId.trim() : ""
 
-  if (!Number.isFinite(amount) || amount <= 0) {
-    throw new ApiError(400, "A valid amount is required")
-  }
-  if (!transactionId) {
-    throw new ApiError(400, "A transaction id is required")
-  }
+//   if (!Number.isFinite(amount) || amount <= 0) {
+//     throw new ApiError(400, "A valid amount is required")
+//   }
+//   if (!transactionId) {
+//     throw new ApiError(400, "A transaction id is required")
+//   }
 
-  const id = await fundings.insertFunding({
-    userId: user.id,
-    userName: user.name,
-    amount,
-    currency: typeof body.currency === "string" ? body.currency : "BDT",
-    transactionId,
-  })
+//   const id = await fundings.insertFunding({
+//     userId: user.id,
+//     userName: user.name,
+//     amount,
+//     currency: typeof body.currency === "string" ? body.currency : "BDT",
+//     transactionId,
+//   })
 
-  return res.status(201).json({
-    success: true,
-    message: "Funding recorded",
-    data: { id },
-  })
-}
+//   return res.status(201).json({
+//     success: true,
+//     message: "Funding recorded",
+//     data: { id },
+//   })
+// }
