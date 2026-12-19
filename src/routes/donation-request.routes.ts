@@ -15,7 +15,7 @@ const router = Router();
 const verifyRequester = requireRoles("donor", "admin");
 
 
-// router.get("/public", asyncHandler(controller.getPublicDonationRequests));
+router.get("/public", asyncHandler(controller.getPublicDonationRequests));
 
 // Private reads.
 router.get(

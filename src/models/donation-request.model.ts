@@ -52,12 +52,12 @@ export async function findDonationRequestsByUser(
   return collection().find(filter).sort({ createdAt: -1 }).toArray()
 }
 
-// export async function findPublicDonationRequests() {
-//   return collection()
-//     .find({ donationStatus: "pending" })
-//     .sort({ createdAt: -1 })
-//     .toArray()
-// }
+export async function findPublicDonationRequests() {
+  return collection()
+    .find({ donationStatus: "pending" })
+    .sort({ createdAt: -1 })
+    .toArray()
+}
 
 export async function findAllDonationRequests(status?: DonationStatus) {
   const filter = status ? { donationStatus: status } : {}
