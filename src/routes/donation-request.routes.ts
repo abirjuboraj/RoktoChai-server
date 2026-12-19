@@ -63,11 +63,11 @@ router.patch(
   verifyRequester,
   asyncHandler(controller.donateToRequest),
 )
-// router.patch(
-//   "/:id/status",
-//   verifyToken,
-//   verifyActive,
-//   asyncHandler(controller.updateDonationStatus),
-// );
+router.patch(
+  "/:id/status",
+  verifyToken,
+  verifyActive,
+  asyncHandler(controller.updateDonationStatus),
+);
 
 export default router;

@@ -112,24 +112,24 @@ export async function confirmDonation(
   return findDonationRequestById(id)
 }
 
-// export async function updateDonationStatus(
-//   id: string,
-//   status: DonationStatus,
-//   allowedFrom?: DonationStatus[],
-// ) {
-//   const objectId = toObjectId(id)
-//   if (!objectId) return null
+export async function updateDonationStatus(
+  id: string,
+  status: DonationStatus,
+  allowedFrom?: DonationStatus[],
+) {
+  const objectId = toObjectId(id)
+  if (!objectId) return null
 
-//   const filter = allowedFrom?.length
-//     ? { _id: objectId, donationStatus: { $in: allowedFrom } }
-//     : { _id: objectId }
+  const filter = allowedFrom?.length
+    ? { _id: objectId, donationStatus: { $in: allowedFrom } }
+    : { _id: objectId }
 
-//   const result = await collection().updateOne(filter, {
-//     $set: { donationStatus: status, updatedAt: new Date() },
-//   })
-//   if (result.matchedCount === 0) return null
-//   return findDonationRequestById(id)
-// }
+  const result = await collection().updateOne(filter, {
+    $set: { donationStatus: status, updatedAt: new Date() },
+  })
+  if (result.matchedCount === 0) return null
+  return findDonationRequestById(id)
+}
 
 // export async function countDonationRequests() {
 //   return collection().countDocuments()
