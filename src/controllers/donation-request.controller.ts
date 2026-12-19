@@ -204,8 +204,15 @@ export const deleteDonationRequest = async (req: Request, res: Response) => {
 }
 
 // The donor identity comes from the verified JWT, never from the request body.
+// A requester can only donate to someone else's request, never their own.
 export const donateToRequest = async (req: Request, res: Response) => {
   const user = currentUser(req)
+
+  const existing = await requests.findDonationRequestById(req.params.id)
+  if (!existing) throw new ApiError(404, "Donation request not found")
+  if (existing.requesterId === user.id) {
+    throw new ApiError(403, "You cannot donate to your own donation request")
+  }
 
   const data = await requests.confirmDonation(req.params.id, {
     id: user.id,
