@@ -17,6 +17,26 @@ function parseStatus(value: unknown): UserStatus | undefined {
   throw new ApiError(400, "Invalid user status filter")
 }
 
+export const searchDonors = async (req: Request, res: Response) => {
+  const bloodGroup = isNonEmptyString(req.query.bloodGroup)
+    ? req.query.bloodGroup.trim()
+    : undefined
+  const district = isNonEmptyString(req.query.district)
+    ? req.query.district.trim()
+    : undefined
+  const upazila = isNonEmptyString(req.query.upazila)
+    ? req.query.upazila.trim()
+    : undefined
+
+  const data = await users.searchActiveDonors({
+    bloodGroup,
+    district,
+    upazila,
+  })
+
+  return res.status(200).json({ success: true, data })
+}
+
 export const getMyProfile = async (req: Request, res: Response) => {
   const user = currentUser(req)
   const data = (await users.findUserById(user.id)) ?? {

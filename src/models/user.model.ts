@@ -94,3 +94,28 @@ export async function updateUserProfileById(
 export async function countUsers() {
   return collection().countDocuments()
 }
+
+export async function searchActiveDonors(filters: {
+  bloodGroup?: string
+  district?: string
+  upazila?: string
+}) {
+  const query: Record<string, unknown> = { status: "active" }
+  if (filters.bloodGroup) query.bloodGroup = filters.bloodGroup
+  if (filters.district) query.district = filters.district
+  if (filters.upazila) query.upazila = filters.upazila
+
+  return collection()
+    .find(query, {
+      projection: {
+        name: 1,
+        email: 1,
+        image: 1,
+        bloodGroup: 1,
+        district: 1,
+        upazila: 1,
+      },
+    })
+    .sort({ createdAt: -1 })
+    .toArray()
+}

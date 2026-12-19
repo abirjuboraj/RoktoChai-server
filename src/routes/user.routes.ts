@@ -6,6 +6,8 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 
 const router = Router();
 
+router.get("/donors", asyncHandler(controller.searchDonors));
+
 router.get("/me", verifyToken, asyncHandler(controller.getMyProfile));
 router.patch("/me", verifyToken, asyncHandler(controller.updateMyProfile));
 
