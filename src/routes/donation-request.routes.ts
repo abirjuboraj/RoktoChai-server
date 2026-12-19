@@ -30,6 +30,8 @@ router.get(
   verifyStaff,
   asyncHandler(controller.getAllDonationRequests),
 );
+
+router.get("/donated", verifyToken,verifyDonor, asyncHandler(controller.getDonatedRequests));
 router.get(
   "/:id",
   verifyToken,

@@ -145,6 +145,12 @@ export const getMyDonationRequests = async (req: Request, res: Response) => {
   return res.status(200).json({ success: true, data })
 }
 
+export const getDonatedRequests = async (req: Request, res: Response) => {
+  const user = currentUser(req)
+  const data = await requests.findDonationRequestsByDonor(user.id)
+  return res.status(200).json({ success: true, data })
+}
+
 export const getPublicDonationRequests = async (_req: Request, res: Response) => {
   const data = await requests.findPublicDonationRequests()
   return res.status(200).json({ success: true, data })

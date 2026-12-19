@@ -52,6 +52,14 @@ export async function findDonationRequestsByUser(
   return collection().find(filter).sort({ createdAt: -1 }).toArray()
 }
 
+// Requests this user confirmed as a donor (donorId comes from the JWT).
+export async function findDonationRequestsByDonor(donorId: string) {
+  return collection()
+    .find({ donorId })
+    .sort({ createdAt: -1 })
+    .toArray()
+}
+
 export async function findPublicDonationRequests() {
   return collection()
     .find({ donationStatus: "pending" })
