@@ -15,7 +15,7 @@ export const DONATION_STATUSES: DonationStatus[] = [
   "pending",
   "inprogress",
   "done",
-  "canceled",
+  "cancelled",
 ]
 
 export function isBloodGroup(value: unknown): value is BloodGroup {

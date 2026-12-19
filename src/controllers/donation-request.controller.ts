@@ -242,10 +242,10 @@ export const updateDonationRequest = async (req: Request, res: Response) => {
 //     if (existing.requesterId !== user.id) {
 //       throw new ApiError(403, "You can only manage your own donation requests")
 //     }
-//     if (status !== "done" && status !== "canceled") {
+//     if (status !== "done" && status !== "cancelled") {
 //       throw new ApiError(
 //         400,
-//         "Donors can only mark inprogress requests as done or canceled",
+//         "Donors can only mark inprogress requests as done or cancelled",
 //       )
 //     }
 //     allowedFrom = ["inprogress"]
