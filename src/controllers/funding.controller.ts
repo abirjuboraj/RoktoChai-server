@@ -137,15 +137,24 @@ export const verifyCheckoutSession = async (req: Request, res: Response) => {
   }
 
   // This is our funding flow only: metadata is set by createCheckoutSession.
-  if (!metadata.userId || !metadata.amount) {
+  if (session.mode !== "payment" || !metadata.userId || !metadata.amount) {
     throw new ApiError(400, "Session metadata is missing funding details")
+  }
+
+  const stripeAmount = (session.amount_total ?? 0) / 100 // paisa -> BDT
+  if (
+    !Number.isFinite(stripeAmount) ||
+    stripeAmount <= 0 ||
+    Math.abs(stripeAmount - Number(metadata.amount)) > 0.01
+  ) {
+    throw new ApiError(400, "Payment amount does not match the session")
   }
 
   const record = {
     userId: metadata.userId,
     userName: metadata.userName || user.name,
     userEmail: metadata.userEmail || user.email,
-    amount: (session.amount_total ?? 0) / 100, // paisa -> BDT
+    amount: stripeAmount,
     currency: session.currency || CURRENCY,
     stripeSessionId: session.id,
     transactionId:
