@@ -43,10 +43,18 @@ export type DonationRequestUpdate = Partial<
   >
 >
 
+export type FundingPaymentStatus = "pending" | "paid"
+
+// A funding record in the dedicated `fundings` collection. Identity comes from
+// the verified JWT; Stripe ids are stored only after checkout verification.
 export type FundingData = {
   userId: string
   userName: string
+  userEmail: string
   amount: number
   currency: string
+  stripeSessionId: string
   transactionId: string
+  paymentStatus: FundingPaymentStatus
+  paidAt: Date | null
 }
