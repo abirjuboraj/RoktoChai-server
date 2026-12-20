@@ -7,6 +7,12 @@ import { asyncHandler } from "../utils/asyncHandler.js"
 const router = Router()
 
 router.get(
+  "/overview",
+  verifyToken,
+  verifyStaff,
+  asyncHandler(controller.getDashboardOverview),
+)
+router.get(
   "/",
   verifyToken,
   verifyStaff,
