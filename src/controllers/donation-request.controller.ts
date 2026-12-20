@@ -173,7 +173,7 @@ export const updateDonationRequest = async (req: Request, res: Response) => {
   const existing = await requests.findDonationRequestById(req.params.id)
 
   if (!existing) throw new ApiError(404, "Donation request not found")
-  if (existing.requesterId !== user.id) {
+  if (user.role !== "admin" && existing.requesterId !== user.id) {
     throw new ApiError(403, "You can only edit your own donation requests")
   }
   if (existing.donationStatus !== "pending") {
