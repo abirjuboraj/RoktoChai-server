@@ -74,7 +74,7 @@ export const createCheckoutSession = async (req: Request, res: Response) => {
       currency: CURRENCY,
     },
     success_url: `${clientBase}/funding/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${clientBase}/funding/cancel`,
+    cancel_url: `${clientBase}/funding/cancel?session_id={CHECKOUT_SESSION_ID}`,
   })
 
   return res.status(200).json({
@@ -187,4 +187,51 @@ export const verifyCheckoutSession = async (req: Request, res: Response) => {
     }
     throw error
   }
+}
+
+/**
+ * Lightweight status check for the success/cancel pages. Returns `exists: false`
+ * for unknown session ids instead of throwing, so those pages can redirect
+ * users who open the URLs without a real checkout.
+ */
+export const getCheckoutStatus = async (req: Request, res: Response) => {
+  const user = currentUser(req)
+  const sessionId =
+    typeof req.query.session_id === "string" ? req.query.session_id.trim() : ""
+
+  if (!sessionId) {
+    throw new ApiError(400, "session_id query parameter is required")
+  }
+
+  let session
+  try {
+    session = await getStripeInstance().checkout.sessions.retrieve(sessionId)
+  } catch {
+    return res.status(200).json({
+      success: true,
+      data: {
+        exists: false,
+        owned: false,
+        isFundingSession: false,
+        paymentStatus: null,
+      },
+    })
+  }
+
+  const metadata = session.metadata ?? {}
+  const sessionEmail = session.customer_email ?? metadata.userEmail
+  const owned =
+    (!sessionEmail ||
+      sessionEmail.toLowerCase() === user.email.toLowerCase()) &&
+    (!metadata.userId || metadata.userId === user.id)
+
+  return res.status(200).json({
+    success: true,
+    data: {
+      exists: true,
+      owned,
+      isFundingSession: Boolean(metadata.userId && metadata.amount),
+      paymentStatus: session.payment_status,
+    },
+  })
 }

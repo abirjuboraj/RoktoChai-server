@@ -21,5 +21,10 @@ router.get(
   verifyToken,
   asyncHandler(controller.verifyCheckoutSession),
 )
+router.get(
+  "/checkout-status",
+  verifyToken,
+  asyncHandler(controller.getCheckoutStatus),
+)
 
 export default router
