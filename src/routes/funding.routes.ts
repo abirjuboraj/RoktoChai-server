@@ -13,5 +13,12 @@ router.post(
   verifyActive,
   asyncHandler(controller.createCheckoutSession),
 )
+// Only a token is required here: a user blocked after paying must still get
+// their completed payment recorded.
+router.get(
+  "/verify-session",
+  verifyToken,
+  asyncHandler(controller.verifyCheckoutSession),
+)
 
 export default router

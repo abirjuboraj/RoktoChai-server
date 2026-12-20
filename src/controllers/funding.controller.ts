@@ -83,3 +83,99 @@ export const createCheckoutSession = async (req: Request, res: Response) => {
     data: { url: session.url, sessionId: session.id },
   })
 }
+
+function isDuplicateKeyError(error: unknown): boolean {
+  return (
+    error instanceof Error && (error as { code?: number }).code === 11000
+  )
+}
+
+/**
+ * Verifies a Checkout Session on the success page and records the funding.
+ * Ownership is checked against the JWT identity; duplicate verifications are
+ * safe thanks to the session-id lookup plus the collection's unique index.
+ */
+export const verifyCheckoutSession = async (req: Request, res: Response) => {
+  const user = currentUser(req)
+  const sessionId =
+    typeof req.query.session_id === "string" ? req.query.session_id.trim() : ""
+
+  if (!sessionId) {
+    throw new ApiError(400, "session_id query parameter is required")
+  }
+
+  const session = await getStripeInstance().checkout.sessions.retrieve(sessionId)
+  if (!session) throw new ApiError(404, "Stripe session not found")
+
+  const metadata = session.metadata ?? {}
+  const sessionEmail = session.customer_email ?? metadata.userEmail
+  if (
+    sessionEmail &&
+    sessionEmail.toLowerCase() !== user.email.toLowerCase()
+  ) {
+    throw new ApiError(403, "You do not have permission to view this payment")
+  }
+  if (metadata.userId && metadata.userId !== user.id) {
+    throw new ApiError(403, "You do not have permission to view this payment")
+  }
+
+  if (session.payment_status !== "paid") {
+    return res.status(200).json({
+      success: false,
+      message: "Payment has not been completed yet",
+      data: { paid: false, status: session.payment_status },
+    })
+  }
+
+  const existing = await fundings.findPaymentBySessionId(session.id)
+  if (existing) {
+    return res.status(200).json({
+      success: true,
+      message: "Funding already verified and recorded",
+      data: { paid: true, funding: existing },
+    })
+  }
+
+  // This is our funding flow only: metadata is set by createCheckoutSession.
+  if (!metadata.userId || !metadata.amount) {
+    throw new ApiError(400, "Session metadata is missing funding details")
+  }
+
+  const record = {
+    userId: metadata.userId,
+    userName: metadata.userName || user.name,
+    userEmail: metadata.userEmail || user.email,
+    amount: (session.amount_total ?? 0) / 100, // paisa -> BDT
+    currency: session.currency || CURRENCY,
+    stripeSessionId: session.id,
+    transactionId:
+      typeof session.payment_intent === "string"
+        ? session.payment_intent
+        : session.payment_intent?.id ?? session.id,
+    paymentStatus: "paid" as const,
+    paidAt: new Date(),
+  }
+
+  try {
+    const id = await fundings.insertFunding(record)
+
+    return res.status(200).json({
+      success: true,
+      message: "Funding successfully verified and saved",
+      data: { paid: true, funding: { ...record, _id: id } },
+    })
+  } catch (error) {
+    // A concurrent verification may have inserted first — return that record.
+    if (isDuplicateKeyError(error)) {
+      const raced = await fundings.findPaymentBySessionId(session.id)
+      if (raced) {
+        return res.status(200).json({
+          success: true,
+          message: "Funding already verified and recorded",
+          data: { paid: true, funding: raced },
+        })
+      }
+    }
+    throw error
+  }
+}
