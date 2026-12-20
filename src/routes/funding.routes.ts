@@ -7,11 +7,11 @@ import { asyncHandler } from "../utils/asyncHandler.js"
 const router = Router()
 
 router.get("/", verifyToken, asyncHandler(controller.getFundings))
-// router.post(
-//   "/",
-//   verifyToken,
-//   verifyActive,
-//   asyncHandler(controller.createFunding),
-// )
+router.post(
+  "/create-checkout-session",
+  verifyToken,
+  verifyActive,
+  asyncHandler(controller.createCheckoutSession),
+)
 
 export default router
