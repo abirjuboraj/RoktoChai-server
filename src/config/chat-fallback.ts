@@ -8,6 +8,11 @@ type FallbackRule = {
 
 const FALLBACK_RULES: FallbackRule[] = [
   {
+    matches: /\b(faqs?|frequently\s+asked\s+questions?|help\s+center)\b/i,
+    reply:
+      "You can find the FAQs by clicking the **FAQs** link in the footer of any page, under Explore. It answers common questions about registration, donating, donation requests, donor search, funding and roles. For anything else, use the **Contact Us** form on the home page or ask me here.",
+  },
+  {
     matches: /\b(fund|funds|funding|money|payment|stripe|contribute|give.*fund|give.*money)\b/i,
     reply:
       "To give funds on RoktoChai, log in, click **Funding** in the navbar, then click **Give Fund**. Enter an amount in BDT (৳) and complete the payment through Stripe Checkout. You'll land on the success page after payment. Any signed-in user can give funds — even a blocked account.",
@@ -53,6 +58,6 @@ export function getFallbackReply(message: string): string {
   const rule = FALLBACK_RULES.find((candidate) => candidate.matches.test(message))
   return (
     rule?.reply ??
-    "I'm the RoktoChai assistant. I can help you register as a donor, browse or post blood donation requests, search donors, donate, give funds, and explain eligibility, preparation, the donation process and aftercare. Ask me any of those in your own words — for example, “how can I give fund?”"
+    "I don't have a specific answer for that, but I can help you register as a donor, browse or post blood donation requests, search donors, donate, give funds, and explain eligibility, preparation, the donation process and aftercare. For more questions, visit the **FAQs** link in the footer, or use the **Contact Us** form on the home page."
   )
 }

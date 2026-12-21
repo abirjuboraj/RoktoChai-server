@@ -59,6 +59,7 @@ async function askGemini(
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(15_000),
     }
   )
 
@@ -70,10 +71,20 @@ async function askGemini(
 
   const data = (await res.json()) as {
     candidates?: {
+      finishReason?: string
       content?: { parts?: { text?: string; thought?: boolean }[] }
     }[]
   }
-  const parts = data.candidates?.[0]?.content?.parts ?? []
+  const candidate = data.candidates?.[0]
+  if (
+    candidate?.finishReason &&
+    candidate.finishReason !== "STOP" &&
+    candidate.finishReason !== "MAX_TOKENS"
+  ) {
+    console.warn(`[Chat] Gemini finishReason: ${candidate.finishReason}`)
+    throw new ApiError(502, "AI response was blocked")
+  }
+  const parts = candidate?.content?.parts ?? []
   const answerPart = [...parts].reverse().find((p) => !p.thought && p.text)
   const text = answerPart?.text?.trim()
   if (!text) {
