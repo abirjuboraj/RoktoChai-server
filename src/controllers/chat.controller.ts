@@ -10,31 +10,71 @@ Your role:
 - Always remind users to consult a qualified healthcare professional for personal medical advice.
 - Politely decline unrelated off-topic requests and guide the user back to blood donation or RoktoChai.`
 
+type HistoryTurn = {
+  role: "user" | "assistant"
+  content: string
+}
+
 async function askGemini(
   apiKey: string,
   model: string,
-  message: string
+  message: string,
+  history: HistoryTurn[]
 ): Promise<string> {
+  const isGemma = model.toLowerCase().startsWith("gemma")
+
+  const contents = [
+    ...(isGemma
+      ? [
+          {
+            role: "user",
+            parts: [{ text: `Instructions:\n${ROKTOCHAI_SYSTEM_PROMPT}` }],
+          },
+          {
+            role: "model",
+            parts: [
+              {
+                text: "Understood. I am the RoktoChai AI Assistant and will follow these instructions.",
+              },
+            ],
+          },
+        ]
+      : []),
+    ...history.slice(-16).map((turn) => ({
+      role: turn.role === "assistant" ? "model" : "user",
+      parts: [{ text: turn.content }],
+    })),
+    { role: "user", parts: [{ text: message }] },
+  ]
+
+  const payload: Record<string, unknown> = { contents }
+  if (!isGemma) {
+    payload.systemInstruction = { parts: [{ text: ROKTOCHAI_SYSTEM_PROMPT }] }
+  }
+
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: ROKTOCHAI_SYSTEM_PROMPT }] },
-        contents: [{ role: "user", parts: [{ text: message }] }],
-      }),
+      body: JSON.stringify(payload),
     }
   )
 
   if (!res.ok) {
+    const errText = await res.text().catch(() => "")
+    console.error(`Gemini API error (${res.status}):`, errText)
     throw new ApiError(502, "AI service failed to respond")
   }
 
   const data = (await res.json()) as {
-    candidates?: { content?: { parts?: { text?: string }[] } }[]
+    candidates?: {
+      content?: { parts?: { text?: string; thought?: boolean }[] }
+    }[]
   }
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim()
+  const parts = data.candidates?.[0]?.content?.parts ?? []
+  const answerPart = [...parts].reverse().find((p) => !p.thought && p.text)
+  const text = answerPart?.text?.trim()
   if (!text) {
     throw new ApiError(502, "Empty response from AI service")
   }
@@ -60,7 +100,17 @@ export const handleChatMessage = async (req: Request, res: Response) => {
     )
   }
 
-  const reply = await askGemini(geminiKey, geminiModel, message)
+  const rawHistory = Array.isArray(body.history) ? body.history : []
+  const history: HistoryTurn[] = rawHistory.filter(
+    (item): item is HistoryTurn =>
+      Boolean(item) &&
+      typeof item === "object" &&
+      (item.role === "user" || item.role === "assistant") &&
+      typeof item.content === "string" &&
+      item.content.trim().length > 0
+  )
+
+  const reply = await askGemini(geminiKey, geminiModel, message, history)
 
   return res.status(200).json({
     success: true,
