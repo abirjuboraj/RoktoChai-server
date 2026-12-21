@@ -1,14 +1,12 @@
 import type { Request, Response } from "express"
 
+import { getFallbackReply } from "../config/chat-fallback.js"
+import {
+  DEFAULT_CHAT_MODEL,
+  GEMMA_ACKNOWLEDGMENT,
+  ROKTOCHAI_SYSTEM_PROMPT,
+} from "../config/chat-prompt.js"
 import ApiError from "../utils/ApiError.js"
-
-const ROKTOCHAI_SYSTEM_PROMPT = `You are the RoktoChai AI Assistant for a blood donation platform in Bangladesh.
-Your role:
-- Answer questions about blood donation: donor eligibility, preparation before donating, the donation process, and aftercare.
-- Answer questions about using RoktoChai: registering as a donor, creating blood donation requests, searching donors by blood group/district/upazila, responding to pending requests, and supporting via funding.
-- Keep responses concise, friendly, accurate, and easy to understand.
-- Always remind users to consult a qualified healthcare professional for personal medical advice.
-- Politely decline unrelated off-topic requests and guide the user back to blood donation or RoktoChai.`
 
 type HistoryTurn = {
   role: "user" | "assistant"
@@ -32,22 +30,25 @@ async function askGemini(
           },
           {
             role: "model",
-            parts: [
-              {
-                text: "Understood. I am the RoktoChai AI Assistant and will follow these instructions.",
-              },
-            ],
+            parts: [{ text: GEMMA_ACKNOWLEDGMENT }],
           },
         ]
       : []),
-    ...history.slice(-16).map((turn) => ({
+    // Keep enough recent turns for the model to resolve short replies like
+    // "yes", "A+" or "tomorrow" against the user's last question.
+    ...history.slice(-24).map((turn) => ({
       role: turn.role === "assistant" ? "model" : "user",
       parts: [{ text: turn.content }],
     })),
     { role: "user", parts: [{ text: message }] },
   ]
 
-  const payload: Record<string, unknown> = { contents }
+  // Thinking Gemma models spend part of this budget on thought tokens; keeping
+  // a generous cap prevents useful answers from being cut off mid-sentence.
+  const payload: Record<string, unknown> = {
+    contents,
+    generationConfig: { maxOutputTokens: 1200 },
+  }
   if (!isGemma) {
     payload.systemInstruction = { parts: [{ text: ROKTOCHAI_SYSTEM_PROMPT }] }
   }
@@ -90,14 +91,15 @@ export const handleChatMessage = async (req: Request, res: Response) => {
   }
 
   const geminiKey = process.env.GEMINI_API_KEY?.trim()
-  const geminiModel =
-    process.env.GEMINI_AI_MODEL?.trim() || "gemma-4-26b-a4b-it"
+  const geminiModel = process.env.GEMINI_AI_MODEL?.trim() || DEFAULT_CHAT_MODEL
 
   if (!geminiKey) {
-    throw new ApiError(
-      503,
-      "AI assistant is not configured. Set GEMINI_API_KEY on the server."
-    )
+    console.error("[Chat] GEMINI_API_KEY is not configured; using built-in answer")
+    return res.status(200).json({
+      success: true,
+      reply: getFallbackReply(message),
+      fallback: true,
+    })
   }
 
   const rawHistory = Array.isArray(body.history) ? body.history : []
@@ -110,10 +112,21 @@ export const handleChatMessage = async (req: Request, res: Response) => {
       item.content.trim().length > 0
   )
 
-  const reply = await askGemini(geminiKey, geminiModel, message, history)
+  let reply: string
+  let fallback = false
+
+  try {
+    reply = await askGemini(geminiKey, geminiModel, message, history)
+  } catch (error) {
+    // Keep the conversation useful even when the upstream model is down.
+    console.error("[Chat] Gemini failed; using built-in answer:", error)
+    reply = getFallbackReply(message)
+    fallback = true
+  }
 
   return res.status(200).json({
     success: true,
     reply,
+    ...(fallback ? { fallback: true } : {}),
   })
 }
