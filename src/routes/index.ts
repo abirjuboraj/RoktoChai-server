@@ -5,6 +5,7 @@ import fundingRoutes from "./funding.routes.js"
 import healthRoutes from "./health.routes.js"
 import statsRoutes from "./stats.routes.js"
 import userRoutes from "./user.routes.js"
+import { chatRouter } from "./chat.routes.js"
 
 const router = Router()
 
@@ -20,5 +21,6 @@ router.use("/donation-requests", donationRequestRoutes)
 router.use("/users", userRoutes)
 router.use("/fundings", fundingRoutes)
 router.use("/stats", statsRoutes)
+router.use("/chat", chatRouter)
 
 export default router
