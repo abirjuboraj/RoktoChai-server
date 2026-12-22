@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc",
     "start": "npm run build && node dist/server.js",
-    "migrate:status": "tsx src/scripts/migrate-donation-status.ts"
+    "migrate:status": "tsx src/scripts/migrate-donation-status.ts",
+    "test:chat": "tsx src/scripts/test-chat-knowledge.ts"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",

@@ -6,6 +6,7 @@ import {
   GEMMA_ACKNOWLEDGMENT,
   ROKTOCHAI_SYSTEM_PROMPT,
 } from "../config/chat-prompt.js"
+import { getQuickReply } from "../config/chat-knowledge.js"
 import ApiError from "../utils/ApiError.js"
 
 type HistoryTurn = {
@@ -99,6 +100,13 @@ export const handleChatMessage = async (req: Request, res: Response) => {
 
   if (!message) {
     throw new ApiError(400, "Message is required")
+  }
+
+  // Answer trained basic questions directly and instantly. Only ambiguous,
+  // multi-topic or conversational messages go to the AI model.
+  const quickReply = getQuickReply(message)
+  if (quickReply) {
+    return res.status(200).json({ success: true, reply: quickReply })
   }
 
   const geminiKey = process.env.GEMINI_API_KEY?.trim()

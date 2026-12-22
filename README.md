@@ -37,6 +37,7 @@ Environment variables:
 | `npm run build` | Compile TypeScript into `dist/` |
 | `npm run start` | Build then run `dist/server.js` |
 | `npm run migrate:status` | One-off donation-status migration script |
+| `npm run test:chat` | Check the trained basic-question knowledge base |
 
 ## API overview
 
@@ -49,6 +50,7 @@ Base path: `/api/v1`. Responses use `{ success, message?, data? }`; errors use
 | Donation requests | `/api/v1/donation-requests` — public list, mine, all, donated, details, create, edit, delete, donate, status |
 | Users | `/api/v1/users` — public donor search, `/me`, admin user list/role/status |
 | Stats | `GET /api/v1/stats` — total donors, funding, requests |
+| Chat | `POST /api/v1/chat` — RoktoChai assistant (curated basic-question answers + Gemini) |
 | Funding | `GET /`, `POST /create-checkout-session`, `GET /verify-session`, `GET /checkout-status` under `/api/v1/fundings` |
 
 Private routes require `Authorization: Bearer <JWT>`. Roles and status are read
