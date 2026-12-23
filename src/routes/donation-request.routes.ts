@@ -21,7 +21,6 @@ router.get("/public", asyncHandler(controller.getPublicDonationRequests));
 router.get(
   "/mine",
   verifyToken,
-  verifyDonor,
   asyncHandler(controller.getMyDonationRequests),
 );
 router.get(
@@ -42,7 +41,6 @@ router.post(
   "/",
   verifyToken,
   verifyActive,
-  verifyRequester,
   asyncHandler(controller.createDonationRequest),
 );
 router.patch(
