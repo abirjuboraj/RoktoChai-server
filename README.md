@@ -4,8 +4,7 @@ Express + TypeScript backend for RoktoChai. It exposes `/api/v1` for the Next.js
 client, verifies the client's Better Auth JWTs against its JWKS endpoint with
 `jose`, and stores data in MongoDB with the native driver.
 
-- **Live API:** _add the deployed backend URL here before submission_ (Vercel
-  serverless via `api/index.ts`)
+- **Live API:** https://roktochai-server.vercel.app
 - **Server repository:** https://github.com/abirjuboraj/RoktoChai-server
 - **Client repository:** https://github.com/abirjuboraj/RoktoChai
 
