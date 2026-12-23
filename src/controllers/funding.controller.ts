@@ -5,7 +5,7 @@ import type { AuthUser } from "../middlewares/auth.middleware.js"
 import * as fundings from "../models/funding.model.js"
 import ApiError from "../utils/ApiError.js"
 
-const MIN_FUNDING_AMOUNT = 10
+const MIN_FUNDING_AMOUNT = 50
 const MAX_FUNDING_AMOUNT = 1_000_000
 const CURRENCY = "bdt"
 
