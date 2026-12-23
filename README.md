@@ -2,13 +2,38 @@
 
 Express + TypeScript backend for RoktoChai. It exposes `/api/v1` for the Next.js
 client, verifies the client's Better Auth JWTs against its JWKS endpoint with
-`jose`, stores data in MongoDB with the native driver, and handles Stripe
-Checkout for community funding.
+`jose`, and stores data in MongoDB with the native driver.
 
 - **Live API:** _add the deployed backend URL here before submission_ (Vercel
   serverless via `api/index.ts`)
 - **Server repository:** https://github.com/abirjuboraj/RoktoChai-server
 - **Client repository:** https://github.com/abirjuboraj/RoktoChai
+
+## Features
+
+- **JWT authentication:** Verifies Better Auth tokens against the frontend's
+  `/api/auth/jwks` endpoint; roles and account status come from the verified
+  token, and blocked users cannot create donation requests.
+- **Donation requests:** Creation with full field validation (recipient,
+  hospital, address, blood group, date, time, message), with requester identity
+  taken from the JWT and status always forced to `pending`. Supports read-own,
+  read-all, details, edit, delete, donor confirmation, and status transitions.
+- **Role-based permissions:** All signed-in users can create requests and read
+  their own; donors and admins can edit/delete requests and confirm donations
+  (a requester cannot donate to their own request); volunteers can view any
+  request's details and only move `inProgress` requests to `done` or
+  `cancelled`; admins can manage all users' requests and statuses.
+- **Discovery:** Public pending-requests list and public active donor search
+  with blood-group, district and upazila filters.
+- **Users & profiles:** Current-user profile read/update (email, role and
+  status are never accepted from the client), plus admin user listing and
+  role/status management with self-change protection.
+- **Dashboard stats:** Aggregated totals, status counts, and daily/weekly/monthly
+  request charts for the dashboard home.
+- **AI assistant:** Curated basic-question knowledge base with a Gemini-backed
+  fallback for the site's chatbot.
+- **Consistent API contract:** `{ success, message?, data? }` responses, async
+  error handling, and structured JSON error payloads.
 
 ## Getting started
 
@@ -24,9 +49,8 @@ Environment variables:
 | --- | --- |
 | `PORT` | Server port (default `5000`) |
 | `NODE_ENV` | `development` / `production` |
-| `CLIENT_ORIGIN` | Comma-separated frontend origins; the first is the JWKS base and Stripe return-URL base |
+| `CLIENT_ORIGIN` | Comma-separated frontend origins; the first is the JWKS base |
 | `MONGODB_URI`, `DB_NAME` | MongoDB connection and database |
-| `STRIPE_SECRET_KEY` | Stripe secret key (test mode key for local development) |
 
 ## Scripts
 
@@ -49,34 +73,14 @@ Base path: `/api/v1`. Responses use `{ success, message?, data? }`; errors use
 | Health | `GET /`, `GET /api/v1/health` |
 | Donation requests | `/api/v1/donation-requests` — public list, mine, all, donated, details, create, edit, delete, donate, status |
 | Users | `/api/v1/users` — public donor search, `/me`, admin user list/role/status |
-| Stats | `GET /api/v1/stats` — total donors, funding, requests |
+| Stats | `GET /api/v1/stats`, `GET /api/v1/overview` — dashboard totals, status counts, and charts |
 | Chat | `POST /api/v1/chat` — RoktoChai assistant (curated basic-question answers + Gemini) |
-| Funding | `GET /`, `POST /create-checkout-session`, `GET /verify-session`, `GET /checkout-status` under `/api/v1/fundings` |
 
 Private routes require `Authorization: Bearer <JWT>`. Roles and status are read
-from the verified token; `verifyActive` is used only on donation-request
-creation — any signed-in user may give funds.
+from the verified token; `verifyActive` is used on donation-request creation
+and status/donation updates.
 
 See `../RoktoChai/docs/api/backend-endpoints.md` for the full contract.
-
-## Funding with Stripe
-
-- Dedicated `fundings` collection: `userId`, `userName`, `userEmail`, `amount`
-  (BDT), `currency` (`bdt`), `stripeSessionId` (unique sparse index),
-  `transactionId`, `paymentStatus`, `paidAt`, timestamps.
-- `POST /create-checkout-session` validates the amount (whole BDT, 10–1,000,000),
-  builds a hosted Checkout Session (`unit_amount = ৳ × 100` paisa), and returns
-  `{ url, sessionId }`. Success/cancel URLs come from `CLIENT_ORIGIN` and both
-  carry `{CHECKOUT_SESSION_ID}`.
-- `GET /verify-session` retrieves the session from Stripe, checks payment status
-  and JWT ownership, verifies the amount, and inserts one funding document.
-  Repeat calls are idempotent by `stripeSessionId`.
-- `GET /checkout-status` is a lightweight guard for the client's success/cancel
-  pages so those URLs can't be opened without a real, owned Checkout Session.
-
-MongoDB aggregation is used for totals (`fundings.totalFunding`,
-`stats.getDashboardStats`). Stripe webhooks are not implemented; verification
-happens on the success page.
 
 ## npm packages
 
@@ -98,4 +102,4 @@ Development dependencies: `typescript` ^5, `tsx` ^4.19.2, `nodemon` ^3.1.9,
 
 Vercel serverless: `api/index.ts` exports the Express app and `vercel.json`
 rewrites all paths to it. Set every environment variable in the Vercel project,
-including `STRIPE_SECRET_KEY` and the production `CLIENT_ORIGIN`.
+including `MONGODB_URI`, `DB_NAME`, and the production `CLIENT_ORIGIN`.

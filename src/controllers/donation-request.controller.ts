@@ -252,7 +252,16 @@ export const updateDonationStatus = async (req: Request, res: Response) => {
 
   let allowedFrom: DonationStatus[]
 
-  if (user.role === "donor") {
+  if (user.role === "volunteer") {
+    // Volunteers may only complete or cancel an already inProgress request.
+    if (status !== "done" && status !== "cancelled") {
+      throw new ApiError(
+        403,
+        "Volunteers can only mark inProgress requests as done or cancelled",
+      )
+    }
+    allowedFrom = ["inProgress"]
+  } else if (user.role === "donor") {
     if (existing.requesterId !== user.id) {
       throw new ApiError(403, "You can only manage your own donation requests")
     }
@@ -264,7 +273,7 @@ export const updateDonationStatus = async (req: Request, res: Response) => {
     }
     allowedFrom = ["inProgress"]
   } else {
-    // Admin and volunteer manage all requests, but only update the status.
+    // Admins can update the status of any request.
     allowedFrom = ["inProgress", "pending"]
   }
 
