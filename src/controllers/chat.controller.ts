@@ -1,12 +1,13 @@
 import type { Request, Response } from "express"
 
-import { getFallbackReply } from "../config/chat-fallback.js"
+import type { ChatAccess } from "../config/chat-knowledge.js"
+import { getServiceUnavailableReply } from "../config/chat-fallback.js"
 import {
+  buildSystemPrompt,
   DEFAULT_CHAT_MODEL,
+  FALLBACK_CHAT_MODELS,
   GEMMA_ACKNOWLEDGMENT,
-  ROKTOCHAI_SYSTEM_PROMPT,
 } from "../config/chat-prompt.js"
-import { getQuickReply } from "../config/chat-knowledge.js"
 import ApiError from "../utils/ApiError.js"
 
 type HistoryTurn = {
@@ -18,16 +19,18 @@ async function askGemini(
   apiKey: string,
   model: string,
   message: string,
-  history: HistoryTurn[]
+  history: HistoryTurn[],
+  access: ChatAccess
 ): Promise<string> {
   const isGemma = model.toLowerCase().startsWith("gemma")
+  const systemPrompt = buildSystemPrompt(access)
 
   const contents = [
     ...(isGemma
       ? [
           {
             role: "user",
-            parts: [{ text: `Instructions:\n${ROKTOCHAI_SYSTEM_PROMPT}` }],
+            parts: [{ text: `Instructions:\n${systemPrompt}` }],
           },
           {
             role: "model",
@@ -51,7 +54,7 @@ async function askGemini(
     generationConfig: { maxOutputTokens: 1200 },
   }
   if (!isGemma) {
-    payload.systemInstruction = { parts: [{ text: ROKTOCHAI_SYSTEM_PROMPT }] }
+    payload.systemInstruction = { parts: [{ text: systemPrompt }] }
   }
 
   const res = await fetch(
@@ -60,7 +63,7 @@ async function askGemini(
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(15_000),
+      signal: AbortSignal.timeout(12_000),
     }
   )
 
@@ -86,8 +89,11 @@ async function askGemini(
     throw new ApiError(502, "AI response was blocked")
   }
   const parts = candidate?.content?.parts ?? []
-  const answerPart = [...parts].reverse().find((p) => !p.thought && p.text)
-  const text = answerPart?.text?.trim()
+  const text = parts
+    .filter((p) => !p.thought && typeof p.text === "string")
+    .map((p) => p.text as string)
+    .join("")
+    .trim()
   if (!text) {
     throw new ApiError(502, "Empty response from AI service")
   }
@@ -102,21 +108,25 @@ export const handleChatMessage = async (req: Request, res: Response) => {
     throw new ApiError(400, "Message is required")
   }
 
-  // Answer trained basic questions directly and instantly. Only ambiguous,
-  // multi-topic or conversational messages go to the AI model.
-  const quickReply = getQuickReply(message)
-  if (quickReply) {
-    return res.status(200).json({ success: true, reply: quickReply })
+  // Access comes from optionalAuth's verified JWT (never from request body), so
+  // guests and non-privileged roles only receive their own scoped knowledge.
+  const user = req.user
+  const access: ChatAccess = {
+    signedIn: Boolean(user),
+    role: user?.role ?? "donor",
+    status: user?.status ?? "active",
   }
 
+  // Every message goes to the language model, which reads the factual knowledge
+  // allowed for this access level and generates a question-specific answer.
   const geminiKey = process.env.GEMINI_API_KEY?.trim()
   const geminiModel = process.env.GEMINI_AI_MODEL?.trim() || DEFAULT_CHAT_MODEL
 
   if (!geminiKey) {
-    console.error("[Chat] GEMINI_API_KEY is not configured; using built-in answer")
+    console.error("[Chat] GEMINI_API_KEY is not configured")
     return res.status(200).json({
       success: true,
-      reply: getFallbackReply(message),
+      reply: getServiceUnavailableReply(message),
       fallback: true,
     })
   }
@@ -131,15 +141,33 @@ export const handleChatMessage = async (req: Request, res: Response) => {
       item.content.trim().length > 0
   )
 
-  let reply: string
-  let fallback = false
+  const models = [
+    geminiModel,
+    ...FALLBACK_CHAT_MODELS.filter((model) => model !== geminiModel),
+  ]
 
-  try {
-    reply = await askGemini(geminiKey, geminiModel, message, history)
-  } catch (error) {
-    // Keep the conversation useful even when the upstream model is down.
-    console.error("[Chat] Gemini failed; using built-in answer:", error)
-    reply = getFallbackReply(message)
+  let reply: string | null = null
+  let lastError: unknown = null
+
+  for (let i = 0; i < models.length; i++) {
+    try {
+      reply = await askGemini(geminiKey, models[i], message, history, access)
+      break
+    } catch (error) {
+      lastError = error
+      console.warn(`[Chat] ${models[i]} failed:`, error)
+      if (i < models.length - 1) {
+        // Give a transient 429/503 a moment to clear before the next model.
+        await new Promise((resolve) => setTimeout(resolve, 600))
+      }
+    }
+  }
+
+  let fallback = false
+  if (!reply) {
+    // Never substitute a hardcoded topic answer when generation fails.
+    console.error("[Chat] All Gemini models failed:", lastError)
+    reply = getServiceUnavailableReply(message)
     fallback = true
   }
 
